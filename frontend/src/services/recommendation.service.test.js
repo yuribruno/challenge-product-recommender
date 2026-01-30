@@ -80,4 +80,45 @@ describe('recommendationService', () => {
     expect(recommendations).toHaveLength(1);
     expect(recommendations[0].name).toBe('RD Conversas');
   });
+
+  test('Deve retornar uma lista vazia se nenhum produto atingir score maior que zero', () => {
+    const formData = {
+      selectedPreferences: ['Preferência Inexistente'],
+      selectedFeatures: ['Feature que não existe'],
+      selectedRecommendationType: 'MultipleProducts',
+    };
+
+    const recommendations = recommendationService.getRecommendations(
+      formData,
+      mockProducts
+    );
+
+    expect(recommendations).toHaveLength(0);
+  });
+
+  test('Deve ser resiliente a formData vazio ou incompleto', () => {
+    const recommendations = recommendationService.getRecommendations(
+      {},
+      mockProducts
+    );
+
+    expect(recommendations).toEqual([]);
+  });
+
+  test('Deve retornar o último item em caso de empate triplo de score', () => {
+    const mockEmpate = [
+      { id: 1, name: 'Prod A', preferences: ['X'] },
+      { id: 2, name: 'Prod B', preferences: ['X'] },
+      { id: 3, name: 'Prod C', preferences: ['X'] },
+    ];
+    
+    const formData = {
+      selectedPreferences: ['X'],
+      selectedRecommendationType: 'SingleProduct',
+    };
+
+    const recommendations = recommendationService.getRecommendations(formData, mockEmpate);
+
+    expect(recommendations[0].name).toBe('Prod C');
+  });
 });
